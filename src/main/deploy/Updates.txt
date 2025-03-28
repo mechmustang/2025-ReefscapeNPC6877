@@ -1,7 +1,11 @@
+3-28-400
+  started data logging for SmartDashboard before match 39.
+
+
 3-28-0830
   updated auto to not over rotate
   and level2/3 updates
-  
+
 
 3-week before-
   update presets...
