@@ -1,0 +1,42 @@
+Check on:
+  Can you 'hear joystick inputs' in disabled mode?  
+  Can you zero the robot in disabled mode and then turn the robot or raise elevator? 
+
+Swerve:
+  Measure the drivebase and trackwidth and adjust in constants
+  Double check can ids for swerve
+  Double check can ids for other subsystems
+  Tune the autonomous kp, ki, kd values...
+
+Elevator:
+  Figure the converstion factor for rotations to inches...
+  Determine what inches various 'levels' should be.
+  x Control elevator with joystick..
+  ... that's limited in height (not go too low nor too high)
+  Get elevator to go to specific height in inches...
+  Maybe introduce a sensor to know when we're at bottom (or top)...
+  
+
+Intake: 
+  Figure out conversion factor from rotaitons of motor to degrees pivoting...
+  Spin the motor to intake with a button.
+  Spin the motor to spit out with a button.
+  Eject a coral on command. 
+  Sense when we have a coral and stop the motor. (with a sensor?) (with encoder value speed....)  
+ x Pivot up and down with a joystick...
+    ... that's limited in rotation amount...
+  Get it to pivot to a specific angle measured in Degrees.
+
+Combined:  
+  Intake and Elevator need to share information about what limits should be...
+  In Autonomous be able to move to a position and orientation (close :-)
+  In autionomus be able to set an elevator/intake angle.
+  In autonomuos be able to eject coral
+  Push one button to set elevator height/angle. 
+  
+Future?: 
+  Get a camera to be able to see.
+  Get a camera to be able to read a april tag?
+  Get lights to show when we have picked up a coral? 
+
+
