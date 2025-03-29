@@ -24,6 +24,9 @@ import edu.wpi.first.math.trajectory.Trajectory;
 import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.math.trajectory.TrajectoryGenerator;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 //import edu.wpi.first.wpilibj.ADXRS450_Gyro;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -45,6 +48,9 @@ public class SwerveDrive extends SubsystemBase {
   SwerveDriveOdometry odometer;
   Pose2d pose; 
   Field2d m_field;
+  private final NetworkTable driveStateTable = NetworkTableInstance.getDefault().getTable("SwerveDriveState");
+  private final StructArrayPublisher<SwerveModuleState> driveModuleStates = driveStateTable.getStructArrayTopic("ModuleStates", SwerveModuleState.struct).publish();
+  private final StructArrayPublisher<SwerveModuleState> driveModuleTargets = driveStateTable.getStructArrayTopic("ModuleTargets", SwerveModuleState.struct).publish();
 
   public SwerveDrive() {
     frontLeft = new SwerveModule(
@@ -134,6 +140,7 @@ public class SwerveDrive extends SubsystemBase {
   public SwerveDriveKinematics getSwerveDriveKinematics() {
     return driveKinematics;
   }
+
 
   public Pose2d getPose(){
     return odometer.getPoseMeters();
@@ -236,9 +243,26 @@ public class SwerveDrive extends SubsystemBase {
     // This method will be called once per scheduler run
     odometer.update(getRobotHeading(), getModulePositions());
     m_field.setRobotPose(odometer.getPoseMeters());
-    SmartDashboard.putNumber("Robot Heading:", getRobotHeading().getDegrees()); 
-    SmartDashboard.putNumber("Robot Location X:", getPose().getTranslation().getX());
-    SmartDashboard.putNumber("Robot Location Y:", getPose().getTranslation().getY());
+    SwerveModuleState[] swervemodulestates = new SwerveModuleState[4];
+      swervemodulestates[0] = frontLeft.getState();
+      swervemodulestates[1] = frontRight.getState();
+      swervemodulestates[2] = backRight.getState();
+      swervemodulestates[3] = backLeft.getState();
+    
+    SwerveModuleState[] desiredswervemodulestates = new SwerveModuleState[4];
+      desiredswervemodulestates[0] = frontLeft.getDesiredState();
+      desiredswervemodulestates[1] = frontRight.getDesiredState();
+      desiredswervemodulestates[2] = backRight.getDesiredState();
+      desiredswervemodulestates[3] = backLeft.getDesiredState();
+  
+    driveModuleStates.set(swervemodulestates);
+    driveModuleTargets.set(desiredswervemodulestates);
+
+    SmartDashboard.putNumber("Robot Heading", getRobotHeading().getDegrees()); 
+    SmartDashboard.putNumber("Robot Location X", getPose().getTranslation().getX());
+    SmartDashboard.putNumber("Robot Location Y", getPose().getTranslation().getY());
+    //SmartDashboard.putNumber(key:"Robot Velocity", 
+    
 
   }
 

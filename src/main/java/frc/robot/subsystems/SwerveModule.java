@@ -34,6 +34,7 @@ public class SwerveModule extends SubsystemBase {
   String idString;
   SparkClosedLoopController turningPIDController;
   Rotation2d absoluteEncoderOffsetRadians, absoluteEncoderReadingAtStartup; 
+  public SwerveModuleState desiredSwerveModuleState = new SwerveModuleState();
 
   /** Creates a new SwerveModule. */
   public SwerveModule(
@@ -124,8 +125,8 @@ public double getVelocity() {
 
 
 public SwerveModulePosition getPosition() {
-    //SmartDashboard.putNumber(idString + "angle for getPosition: ", getAngle().getDegrees());
-    //SmartDashboard.putNumber(idString + "RRWH for getPosition: ", getRobotRelativeWheelHeading().getDegrees());
+    SmartDashboard.putNumber(idString + "angle for getPosition", getAngle().getDegrees());
+    SmartDashboard.putNumber(idString + "RRWH for getPosition", getRobotRelativeWheelHeading().getDegrees());
     return new SwerveModulePosition(driveMotor.getEncoder().getPosition(), getRobotRelativeWheelHeading());
   }
 
@@ -133,6 +134,10 @@ public SwerveModuleState getState() {
     return new SwerveModuleState(getVelocity(), getAngle());
   }
 
+public SwerveModuleState getDesiredState() {
+  return desiredSwerveModuleState;
+
+}
 
   // Setters:
   public void resetEncoders(){
@@ -153,7 +158,9 @@ public SwerveModuleState getState() {
     Rotation2d desiredAngle = desiredSwerveModuleState.angle;
     Rotation2d requiredAnglePreOptimized = requiredAngle(desiredAngle);
     SwerveModuleState requiredSwerveModuleState = new SwerveModuleState(desiredSwerveModuleState.speedMetersPerSecond, requiredAnglePreOptimized);
+    
     requiredSwerveModuleState.optimize(getState().angle);
+    desiredSwerveModuleState = requiredSwerveModuleState;
     double requiredVelocity = requiredSwerveModuleState.speedMetersPerSecond;
     Rotation2d requiredAngle = requiredSwerveModuleState.angle;
     driveMotor.getClosedLoopController().setReference(requiredVelocity, ControlType.kVelocity);

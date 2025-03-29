@@ -114,7 +114,7 @@ public class Elevator extends SubsystemBase {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber("Actual Elevator Height (inches): ", getPosition());
+    SmartDashboard.putNumber("Actual Elevator Height (inches)", getPosition());
     SmartDashboard.putBoolean("Limit Switch Value", limitSwitch.get());
     SmartDashboard.putBoolean("Elevator SafeMode", safeMode);
   }

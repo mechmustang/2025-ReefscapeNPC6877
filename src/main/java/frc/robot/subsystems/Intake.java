@@ -119,8 +119,9 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
-    SmartDashboard.putNumber("Intake Pivot Enocoder Value in Degrees", getPosition());
+    //SmartDashboard.putNumber("Intake Pivot Enocoder Value in Degrees", getPosition());
     SmartDashboard.putNumber("Intake Speed", m_intakeEncoder.getVelocity());
+    SmartDashboard.putNumber("Actual Arm Angle", getPosition());
   }
 
 }

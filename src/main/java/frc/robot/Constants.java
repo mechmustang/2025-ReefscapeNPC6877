@@ -207,7 +207,7 @@ public final class Constants {
 
    public static class Climber {
     public static final int kClimbingMotorCanID = 52;                        // NEED TO SET
-    public static final double kClimberMaxSpeed = 0.7;
+    public static final double kClimberMaxSpeed = 1;
     public static final double kDegreesPerRotationConversion = 1.0 / 1.0;    // Need to determine
     public static final double kRotationalVelocityConversion = 1.0;          // Need to determine
     public static final double kMaximumAngle = 90;                           // Should determine to avoid rotating too far
