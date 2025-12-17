@@ -110,7 +110,8 @@ public class RobotContainer {
     m_AutonomousCommandChooser.addOption("UNTESTED: Rotate, move, eject", "RotateMoveEject");
     m_AutonomousCommandChooser.addOption("UNTESTED: Backup, Rotate, move, eject", "BackupRotateMoveEject");
     m_AutonomousCommandChooser.addOption("UNTESTED: Rotate Arm to 70", "RotateArmTo70");
-    
+    m_AutonomousCommandChooser.addOption("UNTESTED: Rotate to 140", "RotateTo140");
+
     SmartDashboard.putData("Choose Autonomus Mode", m_AutonomousCommandChooser);
     
     
@@ -213,6 +214,11 @@ public class RobotContainer {
       case "RotateArmTo70":
         System.err.println("Autonomous chooser says rotate arm to 70.");
         return m_intake.rotateToAngle(10.6);
+      
+      case "RotateTo140":
+        System.err.println("Autonomous chooser says rotate to 140");
+        return m_swerveDrive.rotateToAngle(140);
+        
         
       case "do nothing":
         System.err.println("Autonomous chooser do nothing.");

@@ -32,6 +32,7 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -51,6 +52,8 @@ public class SwerveDrive extends SubsystemBase {
   private final NetworkTable driveStateTable = NetworkTableInstance.getDefault().getTable("SwerveDriveState");
   private final StructArrayPublisher<SwerveModuleState> driveModuleStates = driveStateTable.getStructArrayTopic("ModuleStates", SwerveModuleState.struct).publish();
   private final StructArrayPublisher<SwerveModuleState> driveModuleTargets = driveStateTable.getStructArrayTopic("ModuleTargets", SwerveModuleState.struct).publish();
+  private PIDController rotationPID;
+
 
   public SwerveDrive() {
     frontLeft = new SwerveModule(
@@ -128,8 +131,19 @@ public class SwerveDrive extends SubsystemBase {
     pose = getPose();
     m_field = new Field2d();
     SmartDashboard.putData("Field", m_field);
-
     
+    SmartDashboard.putNumber("Turning_PID_P", 0.01);
+    SmartDashboard.putNumber("Turning_PID_I", 0.0);
+    SmartDashboard.putNumber("Turning_PID_D", 0.0);
+
+
+    rotationPID = new PIDController(SmartDashboard.getNumber("Turning_PID_P", 0.1), 0, 0);
+    rotationPID.enableContinuousInput(-180, 180);
+    rotationPID.setTolerance(2.0);
+
+
+
+
   }
 
   // Getters
@@ -244,10 +258,10 @@ public class SwerveDrive extends SubsystemBase {
     odometer.update(getRobotHeading(), getModulePositions());
     m_field.setRobotPose(odometer.getPoseMeters());
     SwerveModuleState[] swervemodulestates = new SwerveModuleState[4];
-      swervemodulestates[0] = frontLeft.getState();
-      swervemodulestates[1] = frontRight.getState();
-      swervemodulestates[2] = backRight.getState();
-      swervemodulestates[3] = backLeft.getState();
+      swervemodulestates[0] = frontLeft.getRobotRelativeState();
+      swervemodulestates[1] = frontRight.getRobotRelativeState();
+      swervemodulestates[2] = backRight.getRobotRelativeState();
+      swervemodulestates[3] = backLeft.getRobotRelativeState();
     
     SwerveModuleState[] desiredswervemodulestates = new SwerveModuleState[4];
       desiredswervemodulestates[0] = frontLeft.getDesiredState();
@@ -263,6 +277,10 @@ public class SwerveDrive extends SubsystemBase {
     SmartDashboard.putNumber("Robot Location Y", getPose().getTranslation().getY());
     //SmartDashboard.putNumber(key:"Robot Velocity", 
     
+
+    rotationPID = new PIDController(SmartDashboard.getNumber("Turning_PID_P", 0.1), 0, 0);
+    rotationPID.enableContinuousInput(-180, 180);
+    rotationPID.setTolerance(2.0);
 
   }
 
@@ -386,6 +404,14 @@ public class SwerveDrive extends SubsystemBase {
     return followTrajectory(List.of(), targetPose);
   }
   
+  public Command rotateToAngle(double targetAngle) {
+    return new RunCommand(() -> {
+      double currentHeading = getRobotHeading().getDegrees();
+      double rotationSpeed = rotationPID.calculate(currentHeading,targetAngle);
+      drive(0,0,rotationSpeed, false);
+    }, this).until(rotationPID::atSetpoint).andThen(new InstantCommand(()->drive(0,0,0,false), this));
+  }
+
   /* A factory command that moes to an x, y location relative to the robots current location */
   public Command moveToPosition(double x, double y) {
     //x = SmartDashboard.getNumber("desiredX", 1.0);

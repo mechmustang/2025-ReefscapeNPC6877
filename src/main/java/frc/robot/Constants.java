@@ -197,10 +197,10 @@ public final class Constants {
     public static final double kElevatorFF = 0.00; //Used to be 0.01
     public static final double kElevatorMINHEIGHT = 0;
     public static final double kGroundLevel = 1;
-    public static final double kSource = 14.2;     
+    public static final double kSource = 15;     
     public static final double kTrough = 0;  
-    public static final double kLevelTwo = 21.8;    //83.5 deg needed for algae removal at same heights as L2 and L3
-    public static final double kLevelThree = 36.5;  
+    public static final double kLevelTwo = 22.3;    //83.5 deg needed for algae removal at same heights as L2 and L3
+    public static final double kLevelThree = 37;  
     public static final double kElevatorMAXHEIGHT = 38;
 
   }

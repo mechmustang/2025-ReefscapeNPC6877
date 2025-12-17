@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems;
 
+import org.ejml.dense.block.MatrixOps_MT_DDRB;
+
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkMax;
@@ -34,7 +36,7 @@ public class SwerveModule extends SubsystemBase {
   String idString;
   SparkClosedLoopController turningPIDController;
   Rotation2d absoluteEncoderOffsetRadians, absoluteEncoderReadingAtStartup; 
-  public SwerveModuleState desiredSwerveModuleState = new SwerveModuleState();
+  public SwerveModuleState m_desiredSwerveModuleState = new SwerveModuleState();
 
   /** Creates a new SwerveModule. */
   public SwerveModule(
@@ -134,8 +136,13 @@ public SwerveModuleState getState() {
     return new SwerveModuleState(getVelocity(), getAngle());
   }
 
+public SwerveModuleState getRobotRelativeState() {
+  return new SwerveModuleState(getVelocity(), getRobotRelativeWheelHeading());
+  
+}
+
 public SwerveModuleState getDesiredState() {
-  return desiredSwerveModuleState;
+  return m_desiredSwerveModuleState;
 
 }
 
@@ -150,17 +157,18 @@ public SwerveModuleState getDesiredState() {
   }
 
   public void setState(SwerveModuleState desiredSwerveModuleState) {  
+    
     if (Math.abs(desiredSwerveModuleState.speedMetersPerSecond) < 0.01) {
       stop();
       return;
     }
+    m_desiredSwerveModuleState = desiredSwerveModuleState;
     
     Rotation2d desiredAngle = desiredSwerveModuleState.angle;
     Rotation2d requiredAnglePreOptimized = requiredAngle(desiredAngle);
     SwerveModuleState requiredSwerveModuleState = new SwerveModuleState(desiredSwerveModuleState.speedMetersPerSecond, requiredAnglePreOptimized);
     
     requiredSwerveModuleState.optimize(getState().angle);
-    desiredSwerveModuleState = requiredSwerveModuleState;
     double requiredVelocity = requiredSwerveModuleState.speedMetersPerSecond;
     Rotation2d requiredAngle = requiredSwerveModuleState.angle;
     driveMotor.getClosedLoopController().setReference(requiredVelocity, ControlType.kVelocity);
